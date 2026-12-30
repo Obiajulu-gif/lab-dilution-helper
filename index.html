@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab Dilution Helper</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    label { display: block; margin: .75rem 0; }
+    input { font: inherit; padding: .4rem; width: 100%; box-sizing: border-box; }
+    output { display: block; margin: 1rem 0 2rem; font-weight: 600; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1.30/dist/aiconnect-elements.js" defer></script>
+</head>
+<body>
+  <h1>Lab Dilution Helper</h1>
+  <p>Work out how much stock solution to use (C₁V₁ = C₂V₂), then ask the assistant about the method or safety.</p>
+
+  <form id="calc">
+    <label>Stock concentration C₁ (mol/L) <input name="c1" type="number" step="any" min="0" value="12" required></label>
+    <label>Target concentration C₂ (mol/L) <input name="c2" type="number" step="any" min="0" value="1" required></label>
+    <label>Final volume V₂ (mL) <input name="v2" type="number" step="any" min="0" value="250" required></label>
+  </form>
+  <output id="result" aria-live="polite"></output>
+
+  <!-- Answers run on the visitor's own AI account. No site pays per question, no provider key here. -->
+  <aiconnect-chat variant="inline" heading="Ask the lab assistant"
+    placeholder="How do I dilute concentrated HCl safely?"
+    system="You help students prepare solutions. Show the calculation with units. State the safety precautions for the chemical. If you are not sure of a hazard, say so and tell them to read the safety data sheet."
+    credit></aiconnect-chat>
+
+  <script>
+    const form = document.getElementById('calc');
+    const result = document.getElementById('result');
+    function calculate() {
+      const [c1, c2, v2] = ['c1', 'c2', 'v2'].map((name) => Number(form.elements[name].value));
+      if (!(c1 > 0 && c2 > 0 && v2 > 0) || c2 > c1) {
+        result.textContent = 'Enter positive values, with C₂ no higher than C₁.';
+        return;
+      }
+      const v1 = (c2 * v2) / c1;
+      result.textContent = `Take ${v1.toFixed(2)} mL of stock and make up to ${v2} mL with solvent.`;
+    }
+    form.addEventListener('input', calculate);
+    form.addEventListener('submit', (event) => event.preventDefault());
+    calculate();
+  </script>
+</body>
+</html>
