@@ -1,0 +1,427 @@
+/* The palette is a bench: cool glass for the ground, bottle green for the ink, and permanganate for anything to act on.
+   Atkinson Hyperlegible keeps 1, l, 0 and O apart, which matters when a misread figure means the wrong solution. */
+
+:root {
+  --glass: #e6efec;
+  --paper: #ffffff;
+  --ink: #15302c;
+  --quiet: #47625d;
+  --line: #b9ccc7;
+  --permanganate: #8a0f6b;
+  --permanganate-wash: #f7e9f3;
+  --danger: #a32116;
+
+  /* The chat's own tokens, so AI Connect takes the page's look. */
+  --aic-font: inherit;
+  --aic-ink: var(--ink);
+  --aic-muted: var(--quiet);
+  --aic-surface: var(--paper);
+  --aic-ground: #f1f6f4;
+  --aic-border: var(--line);
+  --aic-field-edge: #6b857f;
+  --aic-accent: var(--permanganate);
+  --aic-focus: var(--permanganate);
+  --aic-radius: 14px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--glass);
+  color: var(--ink);
+  font: 1.0625rem/1.55 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+
+a {
+  color: var(--permanganate);
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--permanganate);
+  outline-offset: 2px;
+}
+
+.masthead,
+.layout,
+.about,
+.colophon {
+  width: min(100% - 2.5rem, 82rem);
+  margin-inline: auto;
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding-block: 1.5rem 1.25rem;
+}
+
+.masthead h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(20rem, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* The bench */
+
+.bench {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background: var(--paper);
+  border-radius: 14px;
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border: 0;
+}
+
+.modes label {
+  padding-block: 0.5rem;
+  color: var(--quiet);
+  cursor: pointer;
+}
+
+.modes input {
+  position: absolute;
+  opacity: 0;
+}
+
+.modes span {
+  padding-bottom: 0.3rem;
+  border-bottom: 3px solid transparent;
+}
+
+.modes input:checked + span {
+  color: var(--ink);
+  font-weight: 700;
+  border-color: var(--permanganate);
+}
+
+.modes input:focus-visible + span {
+  outline: 3px solid var(--permanganate);
+  outline-offset: 4px;
+}
+
+.sentence {
+  max-width: 26em;
+  margin: 0;
+  font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.3rem);
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: -0.012em;
+}
+
+.sentence input,
+.sentence select {
+  max-width: 100%;
+  padding: 0 0.15em;
+  border: 0;
+  border-bottom: 2px solid var(--permanganate);
+  border-radius: 4px 4px 0 0;
+  background: var(--permanganate-wash);
+  color: var(--permanganate);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: inherit;
+  field-sizing: content;
+}
+
+.sentence input {
+  min-width: 2.2em;
+}
+
+.sentence input[type='number'] {
+  width: 4.2em;
+  appearance: textfield;
+}
+
+.sentence input[type='text'] {
+  width: 8em;
+}
+
+@supports (field-sizing: content) {
+  .sentence input[type] {
+    width: auto;
+  }
+}
+
+.sentence input::-webkit-inner-spin-button,
+.sentence input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+[data-mode='dilute'] .only-weigh,
+[data-mode='weigh'] .only-dilute {
+  display: none;
+}
+
+.unit {
+  white-space: nowrap;
+}
+
+.source {
+  margin: 1rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--permanganate);
+  color: var(--quiet);
+}
+
+.result {
+  display: grid;
+  grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
+  gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
+  margin-top: 2rem;
+}
+
+/* The flask */
+
+.glassware {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 1rem;
+}
+
+#flask {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+#flask [hidden] {
+  display: none;
+}
+
+#flask .water {
+  fill: #dcebee;
+}
+
+#flask .stock,
+#flask .mixed {
+  fill: var(--liquid);
+  transition: opacity 0.9s ease-in-out, fill 0.3s;
+}
+
+#flask .stock {
+  opacity: 0.92;
+}
+
+#flask .mixed {
+  opacity: 0;
+}
+
+#flask[data-mixed='true'] .stock {
+  opacity: 0;
+}
+
+#flask[data-mixed='true'] .mixed {
+  opacity: var(--strength);
+}
+
+#flask .glass {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+#flask .leader {
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+
+#flask text {
+  fill: var(--ink);
+  font-size: 17px;
+}
+
+#flask[data-mixed='true'] .layer-label {
+  opacity: 0;
+}
+
+.layer-label {
+  transition: opacity 0.4s;
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.4rem 1.1rem;
+  border: 2px solid var(--permanganate);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--permanganate);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--permanganate);
+  color: var(--paper);
+}
+
+/* The amount and the steps */
+
+#amount {
+  margin: 0;
+  font-size: clamp(1.4rem, 1.1rem + 0.8vw, 1.7rem);
+  line-height: 1.2;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+
+#detail {
+  margin: 0.4rem 0 1.25rem;
+  color: var(--quiet);
+}
+
+#steps {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+#steps li::marker {
+  color: var(--permanganate);
+  font-weight: 700;
+}
+
+#notes {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+[data-state='error'] #detail {
+  color: var(--danger);
+}
+
+[data-state='error'] :is(#steps, #notes, .glassware) {
+  visibility: hidden;
+}
+
+/* The chat */
+
+.assistant {
+  position: sticky;
+  top: 1.25rem;
+}
+
+aiconnect-chat {
+  --aic-inline-height: min(46rem, calc(100vh - 2.5rem));
+
+  min-height: 20rem;
+}
+
+/* Below the bench */
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 1rem clamp(2rem, 6vw, 6rem);
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+}
+
+.about h2 {
+  max-width: 14em;
+  margin: 0;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+
+.about p {
+  max-width: 38em;
+  margin: 0 0 1rem;
+}
+
+.about dl {
+  max-width: 38em;
+  margin: 1.5rem 0;
+}
+
+.about dt {
+  font-weight: 700;
+}
+
+.about dd {
+  margin: 0 0 0.9rem;
+  color: var(--quiet);
+}
+
+.colophon {
+  padding-block: 1.5rem 2.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+}
+
+.colophon p {
+  max-width: 44em;
+  margin: 0 0 0.5rem;
+}
+
+@media (width < 64rem) {
+  .layout,
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .assistant {
+    position: static;
+  }
+
+  aiconnect-chat {
+    --aic-inline-height: 36rem;
+  }
+}
+
+@media (width < 42rem) {
+  .masthead,
+  .layout,
+  .about,
+  .colophon {
+    width: min(100% - 1.5rem, 82rem);
+  }
+
+  .result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .glassware {
+    max-width: 19rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

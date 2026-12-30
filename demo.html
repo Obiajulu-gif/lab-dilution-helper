@@ -1,0 +1,14 @@
+<!doctype html>
+<!--
+  The page with a scripted wallet in place of a visitor's AI account, so anyone can see the chat work the bench without
+  signing in to anything. It loads index.html as it is and adds src/scripted-wallet.js before every other script.
+-->
+<meta charset="utf-8">
+<title>Lab Dilution Helper, scripted demo</title>
+<script>
+  fetch('index.html').then((response) => response.text()).then((page) => {
+    document.open();
+    document.write(page.replace('<head>', '<head><script src="src/scripted-wallet.js"><\/script>'));
+    document.close();
+  });
+</script>

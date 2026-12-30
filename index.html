@@ -4,46 +4,124 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lab Dilution Helper</title>
-  <style>
-    body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
-    label { display: block; margin: .75rem 0; }
-    input { font: inherit; padding: .4rem; width: 100%; box-sizing: border-box; }
-    output { display: block; margin: 1rem 0 2rem; font-weight: 600; }
-  </style>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1.30/dist/aiconnect-elements.js" defer></script>
+  <meta name="description" content="Work out a dilution or a weighed solution, see it in the flask and ask an AI assistant that uses the same calculators.">
+  <meta name="theme-color" content="#e6efec">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lab Dilution Helper">
+  <meta property="og:description" content="A solution bench whose AI chat works the page's own tested calculators.">
+  <meta property="og:url" content="https://obiajulu-gif.github.io/lab-dilution-helper/">
+  <meta property="og:image" content="https://obiajulu-gif.github.io/lab-dilution-helper/docs/desktop.jpg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1.30/dist/aiconnect-elements.js"
+    integrity="sha384-2+P6TzHBaHBA+cIcpH5zj3y/kTGzgPdmmQPHA91wvGhzfxCe4BZ17VMeI4o/jNnE"
+    crossorigin="anonymous" defer></script>
+  <script type="module" src="src/main.js"></script>
 </head>
 <body>
-  <h1>Lab Dilution Helper</h1>
-  <p>Work out how much stock solution to use (C₁V₁ = C₂V₂), then ask the assistant about the method or safety.</p>
+  <header class="masthead">
+    <h1>Lab Dilution Helper</h1>
+    <a href="https://github.com/Obiajulu-gif/lab-dilution-helper">Source on GitHub</a>
+  </header>
 
-  <form id="calc">
-    <label>Stock concentration C₁ (mol/L) <input name="c1" type="number" step="any" min="0" value="12" required></label>
-    <label>Target concentration C₂ (mol/L) <input name="c2" type="number" step="any" min="0" value="1" required></label>
-    <label>Final volume V₂ (mL) <input name="v2" type="number" step="any" min="0" value="250" required></label>
-  </form>
-  <output id="result" aria-live="polite"></output>
+  <main>
+    <div class="layout">
+      <section class="bench" aria-label="Bench">
+        <form id="bench-form" data-mode="dilute" autocomplete="off">
+          <fieldset class="modes" aria-label="How you make the solution">
+            <label><input type="radio" name="mode" value="dilute" checked><span>Dilute a stock</span></label>
+            <label><input type="radio" name="mode" value="weigh"><span>Weigh a solid</span></label>
+          </fieldset>
 
-  <!-- Answers run on the visitor's own AI account. No site pays per question, no provider key here. -->
-  <aiconnect-chat variant="inline" heading="Ask the lab assistant"
-    placeholder="How do I dilute concentrated HCl safely?"
-    system="You help students prepare solutions. Show the calculation with units. State the safety precautions for the chemical. If you are not sure of a hazard, say so and tell them to read the safety data sheet."
-    credit></aiconnect-chat>
+          <p class="sentence">
+            Make <span class="unit"><input type="number" name="volume" value="250" min="0" step="any" aria-label="Final volume in millilitres"> mL</span>
+            of <span class="unit"><input type="number" name="target" value="0.02" min="0" step="any" aria-label="Concentration to make, in moles per litre"> mol/L</span>
+            <span class="only-dilute"><select name="reagent" aria-label="Reagent"></select>
+              from <span class="unit"><input type="number" name="stock" value="0.1" min="0" step="any" aria-label="Stock concentration in moles per litre"> mol/L</span> stock.</span>
+            <span class="only-weigh"><input type="text" name="formula" value="CuSO4·5H2O" spellcheck="false" autocapitalize="off" aria-label="Formula of the solid"> from the solid.</span>
+          </p>
+        </form>
+        <p id="source" class="source" role="status" hidden></p>
 
-  <script>
-    const form = document.getElementById('calc');
-    const result = document.getElementById('result');
-    function calculate() {
-      const [c1, c2, v2] = ['c1', 'c2', 'v2'].map((name) => Number(form.elements[name].value));
-      if (!(c1 > 0 && c2 > 0 && v2 > 0) || c2 > c1) {
-        result.textContent = 'Enter positive values, with C₂ no higher than C₁.';
-        return;
-      }
-      const v1 = (c2 * v2) / c1;
-      result.textContent = `Take ${v1.toFixed(2)} mL of stock and make up to ${v2} mL with solvent.`;
-    }
-    form.addEventListener('input', calculate);
-    form.addEventListener('submit', (event) => event.preventDefault());
-    calculate();
-  </script>
+        <div id="result" class="result">
+          <div class="glassware">
+            <svg id="flask" viewBox="24 14 372 386" role="img" aria-label="A volumetric flask with the stock and the water drawn by volume">
+              <defs>
+                <clipPath id="inside">
+                  <path d="M113 24V191.5A100 100 0 1 0 147 191.5V24Z" />
+                </clipPath>
+              </defs>
+              <g clip-path="url(#inside)">
+                <rect class="water" x="30" y="110" width="200" height="280" />
+                <rect class="mixed" data-part="mixed" x="30" y="110" width="200" height="280" />
+                <rect class="stock" data-part="stock" x="30" y="350" width="200" height="40" />
+              </g>
+              <path class="glass" d="M106 22H154M113 22V191.5A100 100 0 1 0 147 191.5V22" />
+              <g data-part="mark-label"><path class="leader" /><text x="256" y="6"></text></g>
+              <g data-part="water-label" class="layer-label"><path class="leader" /><text x="256" y="6"></text></g>
+              <g data-part="stock-label" class="layer-label"><path class="leader" /><text x="256" y="6"></text></g>
+            </svg>
+            <button id="mix" class="button" type="button">Mix the flask</button>
+          </div>
+
+          <div>
+            <div aria-live="polite">
+              <h2 id="amount"></h2>
+              <p id="detail"></p>
+            </div>
+            <ol id="steps"></ol>
+            <ul id="notes"></ul>
+          </div>
+        </div>
+      </section>
+
+      <aside class="assistant" aria-label="Lab assistant">
+        <aiconnect-chat variant="inline" credit
+          heading="Lab assistant"
+          intro="Ask in your own words. The numbers land on the bench."
+          placeholder="What do you need to make?"
+          suggestions='["Make 500 mL of 0.1 mol/L HCl from the 37% bottle", "How much CuSO4·5H2O for 250 mL of 0.2 mol/L?", "Why does acid go into water, not the reverse?"]'
+          tool-labels='{"dilute_stock": "Working out the dilution", "weigh_solid": "Working out the mass", "read_bottle_label": "Reading the bottle label"}'
+          system="You are the assistant of a page that helps students and lab staff prepare solutions. Use the page's tools for every amount, concentration and molar mass, and never work one out yourself. The tools fill in the bench beside the chat, so give the main number, then what matters most about safety, and point to the bench for the steps. Ask for a value the visitor left out. If the tool gives no hazard note, tell the visitor to read the safety data sheet. Keep to chemistry and lab work. Answer briefly, in the visitor's language."></aiconnect-chat>
+      </aside>
+    </div>
+
+    <section class="about">
+      <h2>The page does the arithmetic, not the model</h2>
+      <div>
+        <p>
+          Language models slip on arithmetic, and a slip here is the wrong solution. So when a question needs a number, the
+          assistant is told to ask this page for it. The page runs the same tested functions as the form, fills in the sentence and
+          hands the result back.
+        </p>
+        <dl>
+          <dt>Dilute a stock</dt>
+          <dd>Solves C₁V₁ = C₂V₂, and adds a first dilution when the volume is too small to pipette.</dd>
+          <dt>Weigh a solid</dt>
+          <dd>Reads the formula, water of crystallisation included, and gives the mass.</dd>
+          <dt>Read a bottle label</dt>
+          <dd>Turns mass percent and density into mol/L.</dd>
+        </dl>
+        <p>
+          The chat is built on <a href="https://github.com/tensorpass/aiconnect">AI Connect</a>. It answers on the AI
+          account you connect, so this site holds no provider key and has no server.
+        </p>
+        <p>
+          No AI account at hand? The <a href="demo.html">scripted demo</a> plays the same exchange with fixed replies.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <p>
+      A teaching aid. Bottle strengths are typical values, so use the figures on your own label, and read the safety
+      data sheet before you start.
+    </p>
+    <p>Made by <a href="https://okoye-emma-obi.vercel.app/">Emmanuel Okoye</a>, a chemistry graduate who builds software.</p>
+  </footer>
 </body>
 </html>

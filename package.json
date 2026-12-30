@@ -1,0 +1,15 @@
+{
+  "name": "lab-dilution-helper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A solution bench whose AI chat works the page's own tested calculators, built on AI Connect.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve .",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
