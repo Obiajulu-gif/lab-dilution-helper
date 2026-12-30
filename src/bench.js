@@ -86,7 +86,7 @@ function dilution() {
   const reagent = selectedReagent();
   const values = { stock: stock.valueAsNumber, target: target.valueAsNumber, volume: volume.valueAsNumber };
   const worked = dilute(values);
-  headline.textContent = `Measure ${amount(worked.stockVolume)} mL of stock`;
+  headline.textContent = unbroken(`Measure ${amount(worked.stockVolume)} mL of stock`);
   detail.textContent = unbroken(dilutionDetail(worked, values.volume));
   fill(steps, dilutionSteps({ reagent, volume: values.volume, ...worked }));
   fill(notes, reagent.hazard ? dilutionNotes({ reagent, volume: values.volume })
@@ -104,7 +104,7 @@ function dilution() {
 function weighing() {
   const values = { formula: formula.value.trim(), target: target.valueAsNumber, volume: volume.valueAsNumber };
   const worked = weigh(values);
-  headline.textContent = `Weigh ${amount(worked.mass)} g of solid`;
+  headline.textContent = unbroken(`Weigh ${amount(worked.mass)} g of solid`);
   detail.textContent = unbroken(`${values.formula} has a molar mass of ${amount(worked.molarMass)} g/mol.`);
   fill(steps, weighingSteps({ ...values, ...worked }));
   fill(notes, weighingNotes({ ...values, ...worked }));
