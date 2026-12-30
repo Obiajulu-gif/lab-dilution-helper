@@ -6,12 +6,13 @@
 A bench for preparing chemical solutions, with an AI assistant that works the page's own calculators. Built on
 [AI Connect](https://github.com/tensorpass/aiconnect).
 
-**[Open the app](https://obiajulu-gif.github.io/lab-dilution-helper/)** or
-**[try the scripted demo](https://obiajulu-gif.github.io/lab-dilution-helper/demo.html)**, which needs no AI account.
+**[Open the app](https://obiajulu-gif.github.io/lab-dilution-helper/)** and ask it something. The first few answers are
+free and need no sign in. After that, connect your own AI account or play the
+[scripted demo](https://obiajulu-gif.github.io/lab-dilution-helper/demo.html), whose replies are fixed.
 
-[![The bench after the assistant worked out a copper sulfate solution](docs/desktop.jpg)](https://obiajulu-gif.github.io/lab-dilution-helper/demo.html)
+[![The bench after the assistant worked out a hydrochloric acid dilution](docs/desktop.jpg)](https://obiajulu-gif.github.io/lab-dilution-helper/)
 
-*The scripted demo. Its replies are fixed, while the tool call, the numbers and the bench are the real ones.*
+*A live answer. The model read the strength off the bottle label with one tool, then passed it to the dilution tool.*
 
 ## Why
 
@@ -40,7 +41,7 @@ document.querySelector('aiconnect-chat').tools = createTools(showOnBench);
 sequenceDiagram
     actor Visitor
     participant Chat as aiconnect-chat
-    participant Model as Visitor's own AI account
+    participant Model as AI model
     participant Page as tools.js and chemistry.js
     Visitor->>Chat: Make 500 mL of 0.1 mol/L HCl
     Chat->>Model: question and tool list
@@ -77,7 +78,8 @@ npm start   # serves the page on localhost
 npm test    # Node 22 or later
 ```
 
-To chat on the main page, connect an account through the AI Wallet extension or sign in with OpenRouter.
+The `site-key` in `index.html` is public by design. It belongs to `obiajulu-gif.github.io` and also works on localhost. To
+host a copy elsewhere, [make a key for your own domain](https://tensorpass.app/docs/quickstart/site-key).
 
 ## Limits
 
